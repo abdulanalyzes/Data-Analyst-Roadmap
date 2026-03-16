@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Analyst Master Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080b10;
+  --s1: #0e1420;
+  --s2: #131b28;
+  --s3: #1a2336;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --t1: #e8edf5;
+  --t2: #8892a4;
+  --t3: #4a5568;
+  --blue: #4f9cf9;
+  --blue-d: rgba(79,156,249,0.1);
+  --blue-b: rgba(79,156,249,0.2);
+  --green: #34c98e;
+  --green-d: rgba(52,201,142,0.1);
+  --green-b: rgba(52,201,142,0.2);
+  --amber: #f5a623;
+  --amber-d: rgba(245,166,35,0.1);
+  --amber-b: rgba(245,166,35,0.2);
+  --purple: #a78bfa;
+  --purple-d: rgba(167,139,250,0.1);
+  --purple-b: rgba(167,139,250,0.2);
+  --red: #f87171;
+  --red-d: rgba(248,113,113,0.1);
+  --r: 8px;
+  --rl: 14px;
+  --body: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Fraunces', Georgia, serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:var(--body);background:var(--bg);color:var(--t1);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── Shell ── */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:260px;
+  background:var(--s1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;z-index:50;
+}
+.sb-logo{
+  padding:1.5rem 1.25rem 1rem;
+  border-bottom:1px solid var(--border);
+}
+.sb-logo-tag{
+  font-family:var(--mono);font-size:10px;color:var(--blue);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35rem;
+  display:flex;align-items:center;gap:6px;
+}
+.sb-logo-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--blue);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.sb-logo h1{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--t1);line-height:1.2}
+
+.sb-section{padding:.75rem 1rem .25rem;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:.6rem 1.25rem;font-size:13px;font-weight:500;color:var(--t2);
+  cursor:pointer;transition:all .15s;border-left:2px solid transparent;
+  text-decoration:none;
+}
+.sb-item:hover{color:var(--t1);background:rgba(255,255,255,.03)}
+.sb-item.active{color:var(--blue);border-left-color:var(--blue);background:var(--blue-d)}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sb-phase{
+  margin:.25rem 1rem;
+  border-radius:var(--r);overflow:hidden;
+}
+.sb-phase-head{
+  display:flex;align-items:center;gap:8px;
+  padding:.55rem .75rem;font-size:12.5px;font-weight:600;
+  cursor:pointer;
+}
+.sb-phase-items{display:none;padding:.25rem 0 .5rem}
+.sb-phase.open .sb-phase-items{display:block}
+.sb-sub{
+  display:flex;align-items:center;gap:8px;
+  padding:.45rem .75rem .45rem 2rem;
+  font-size:12px;color:var(--t2);cursor:pointer;
+  transition:color .15s;text-decoration:none;
+}
+.sb-sub:hover{color:var(--t1)}
+
+.sb-footer{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.sb-footer p{font-size:11px;color:var(--t3);line-height:1.6}
+
+/* ── Main content ── */
+.main{margin-left:260px;min-height:100vh}
+
+/* ── Top bar ── */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(8,11,16,.9);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);
+  padding:.9rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-breadcrumb{font-family:var(--mono);font-size:11.5px;color:var(--t3);display:flex;align-items:center;gap:8px}
+.topbar-breadcrumb span{color:var(--t2)}
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar{width:140px;height:4px;background:var(--border2);border-radius:2px}
+.progress-fill{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--green));width:0%;transition:width .6s ease}
+.progress-label{font-family:var(--mono);font-size:11px;color:var(--t3)}
+
+/* ── Page sections ── */
+.page{display:none;padding:3rem 2.5rem 5rem}
+.page.active{display:block}
+
+/* ── Hero panel ── */
+.hero-panel{
+  background:linear-gradient(135deg,var(--s2) 0%,var(--s1) 100%);
+  border:1px solid var(--border2);border-radius:var(--rl);
+  padding:3rem;margin-bottom:2rem;position:relative;overflow:hidden;
+}
+.hero-panel::before{
+  content:'';position:absolute;top:-40%;right:-10%;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,156,249,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem;display:flex;align-items:center;gap:8px}
+.hero-label::before{content:'';width:20px;height:1px;background:var(--blue)}
+.hero-title{font-family:var(--serif);font-size:clamp(1.9rem,3vw,2.8rem);font-weight:600;line-height:1.15;color:var(--t1);margin-bottom:1rem}
+.hero-title em{font-style:italic;color:var(--blue)}
+.hero-desc{font-size:.95rem;line-height:1.8;color:var(--t2);max-width:620px;margin-bottom:2rem}
+.stat-row{display:flex;gap:1.5rem;flex-wrap:wrap}
+.stat-box{background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:var(--r);padding:.9rem 1.25rem;min-width:110px}
+.stat-box .n{font-family:var(--serif);font-size:1.6rem;font-weight:600;color:var(--t1);line-height:1}
+.stat-box .l{font-family:var(--mono);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+
+/* ── Section heading ── */
+.sec-head{margin-bottom:1.75rem}
+.sec-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:.4rem}
+.sec-title{font-family:var(--serif);font-size:1.5rem;font-weight:600;color:var(--t1);line-height:1.2}
+.sec-sub{font-size:.9rem;color:var(--t2);margin-top:.4rem;line-height:1.7}
+
+/* ── Cards ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:1.5rem;margin-bottom:1rem}
+.card-sm{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem}
+.card:hover,.card-sm:hover{border-color:var(--border2)}
+
+/* ── Phase timeline ── */
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.phase-card{
+  border-radius:var(--rl);border:1px solid var(--border);
+  padding:1.5rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.phase-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.phase-card.p1::before{background:var(--blue)}
+.phase-card.p2::before{background:var(--green)}
+.phase-card.p3::before{background:var(--amber)}
+.phase-card.p4::before{background:var(--purple)}
+.phase-card.p1{background:var(--blue-d)}
+.phase-card.p2{background:var(--green-d)}
+.phase-card.p3{background:var(--amber-d)}
+.phase-card.p4{background:var(--purple-d)}
+.phase-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+.phase-num{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--t3);margin-bottom:.5rem}
+.phase-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:.35rem}
+.phase-weeks{font-family:var(--mono);font-size:11px;color:var(--t3);margin-bottom:.75rem}
+.phase-items{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;font-weight:500}
+.chip-blue{background:var(--blue-d);color:var(--blue);border:1px solid var(--blue-b)}
+.chip-green{background:var(--green-d);color:var(--green);border:1px solid var(--green-b)}
+.chip-amber{background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)}
+.chip-purple{background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)}
+.chip-dim{background:rgba(255,255,255,.04);color:var(--t2);border:1px solid var(--border)}
+
+/* ── SQL skill tree ── */
+.sql-tree{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:2rem}
+.sql-tier{border-radius:var(--rl);border:1px solid var(--border);overflow:hidden}
+.sql-tier-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.sql-tier-head .tier-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem}
+.sql-tier-head .tier-title{font-size:14px;font-weight:700;color:var(--t1)}
+.sql-concept{padding:.65rem 1.25rem;border-bottom:1px solid var(--border);font-size:12.5px;display:flex;align-items:flex-start;gap:10px}
+.sql-concept:last-child{border-bottom:none}
+.sql-concept .icon{font-size:13px;flex-shrink:0;margin-top:1px}
+.sql-concept .name{font-weight:600;color:var(--t1);font-size:12.5px}
+.sql-concept .hint{font-size:11.5px;color:var(--t2);margin-top:2px;line-height:1.5;font-family:var(--mono)}
+
+/* ── Project workflow ── */
+.proj-wrap{margin-bottom:3rem}
+.proj-header-big{
+  background:var(--s2);border:1px solid var(--border2);
+  border-radius:var(--rl);padding:2rem;margin-bottom:1rem;
+  position:relative;overflow:hidden;
+}
+.proj-header-big::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.p-accent-blue::before{background:linear-gradient(90deg,var(--blue),transparent)}
+.p-accent-green::before{background:linear-gradient(90deg,var(--green),transparent)}
+.p-accent-amber::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.p-accent-purple::before{background:linear-gradient(90deg,var(--purple),transparent)}
+.proj-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:1rem}
+.proj-num-badge{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.1em}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--green);background:var(--green-d);border:1px solid var(--green-b);padding:3px 10px;border-radius:20px}
+.ai-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.8s ease-in-out infinite}
+.proj-title-big{font-family:var(--serif);font-size:1.4rem;font-weight:600;color:var(--t1);margin-bottom:.6rem;line-height:1.25}
+.proj-desc-big{font-size:.9rem;line-height:1.8;color:var(--t2);margin-bottom:1.25rem;max-width:700px}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ── Step workflow ── */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:0}
+.step-left{display:flex;flex-direction:column;align-items:center}
+.step-num{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  flex-shrink:0;
+}
+.step-line{width:1px;background:var(--border);flex:1;margin:4px 0}
+.step:last-child .step-line{display:none}
+.step-body{padding:0 0 1.75rem 1rem}
+.step-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+.step-desc{font-size:.875rem;line-height:1.8;color:var(--t2);margin-bottom:.75rem}
+.code-block{
+  background:var(--s2);border:1px solid var(--border);border-radius:var(--r);
+  padding:1rem 1.25rem;font-family:var(--mono);font-size:12px;
+  line-height:1.7;color:var(--t2);overflow-x:auto;margin-bottom:.75rem;
+  position:relative;
+}
+.code-block .comment{color:var(--t3)}
+.code-block .kw{color:var(--blue)}
+.code-block .fn{color:var(--green)}
+.code-block .str{color:var(--amber)}
+.code-block .op{color:var(--purple)}
+.code-block-label{
+  position:absolute;top:8px;right:10px;
+  font-family:var(--mono);font-size:10px;color:var(--t3);
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.step-checklist{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:.75rem}
+.step-checklist li{display:flex;gap:8px;align-items:flex-start;font-size:.875rem;color:var(--t2);line-height:1.5}
+.step-checklist li::before{content:'✓';color:var(--green);font-size:12px;flex-shrink:0;margin-top:1px;font-family:var(--mono)}
+.step-note{display:flex;gap:10px;background:var(--blue-d);border:1px solid var(--blue-b);border-radius:var(--r);padding:.75rem 1rem;font-size:.85rem;color:var(--t2);line-height:1.6}
+.step-note::before{content:'💡';flex-shrink:0}
+.step-warn{display:flex;gap:10px;background:var(--amber-d);border:1px solid var(--amber-b);border-radius:var(--r);padding:.75rem 1rem;font-size:.85rem;color:var(--t2);line-height:1.6}
+.step-warn::before{content:'⚠';flex-shrink:0;color:var(--amber)}
+
+.deliverable-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:1rem}
+.deliverable{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:1rem}
+.deliverable .d-icon{font-size:20px;margin-bottom:.5rem}
+.deliverable .d-title{font-size:12.5px;font-weight:700;color:var(--t1);margin-bottom:.3rem}
+.deliverable .d-desc{font-size:11.5px;color:var(--t2);line-height:1.5}
+
+/* ── GitHub/LinkedIn guides ── */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.guide-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:1.5rem}
+.guide-icon{font-size:28px;margin-bottom:.75rem}
+.guide-title{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:.5rem}
+.guide-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.guide-list li{display:flex;gap:8px;font-size:12.5px;color:var(--t2);line-height:1.55;align-items:flex-start}
+.guide-list li .bullet{color:var(--blue);flex-shrink:0;font-family:var(--mono);font-size:11px;margin-top:2px}
+.file-tree{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;font-family:var(--mono);font-size:12px;line-height:1.9;color:var(--t2);margin-bottom:1rem}
+.file-tree .dir{color:var(--blue);font-weight:500}
+.file-tree .file{color:var(--t2)}
+.file-tree .comment{color:var(--t3)}
+.template-box{background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:1.25rem;font-size:12.5px;line-height:1.8;color:var(--t2);margin-bottom:1rem;white-space:pre-line}
+.template-box strong{color:var(--t1);font-weight:600}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .phase-grid,.sql-tree,.deliverable-grid,.guide-grid{grid-template-columns:1fr}
+  .page{padding:2rem 1.25rem 4rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-tag"><span></span>Data Analyst Masterplan</div>
+    <h1>Zero → Hired</h1>
+  </div>
+
+  <div class="sb-section">Overview</div>
+  <a class="sb-item active" onclick="nav('overview',this)">
+    <span class="sb-dot" style="background:var(--blue)"></span>Master Roadmap
+  </a>
+  <a class="sb-item" onclick="nav('sql',this)">
+    <span class="sb-dot" style="background:var(--green)"></span>SQL Skill Tree
+  </a>
+
+  <div class="sb-section">Projects</div>
+  <div class="sb-phase open" id="ph1">
+    <div class="sb-phase-head" onclick="togglePhase('ph1')" style="background:var(--blue-d);color:var(--blue)">
+      <span style="font-size:10px;font-family:var(--mono);font-weight:600;letter-spacing:.08em">PHASE 1–2</span>
+    </div>
+    <div class="sb-phase-items">
+      <a class="sb-sub" onclick="nav('proj1',this)">01 · E-Commerce Intelligence</a>
+      <a class="sb-sub" onclick="nav('proj2',this)">02 · Churn Predictor</a>
+    </div>
+  </div>
+  <div class="sb-phase" id="ph2">
+    <div class="sb-phase-head" onclick="togglePhase('ph2')" style="background:var(--amber-d);color:var(--amber)">
+      <span style="font-size:10px;font-family:var(--mono);font-weight:600;letter-spacing:.08em">PHASE 3–4</span>
+    </div>
+    <div class="sb-phase-items">
+      <a class="sb-sub" onclick="nav('proj3',this)">03 · FMCG Pricing + A/B</a>
+      <a class="sb-sub" onclick="nav('proj4',this)">04 · BI Report Agent</a>
+    </div>
+  </div>
+
+  <div class="sb-section">Publish</div>
+  <a class="sb-item" onclick="nav('github',this)">
+    <span class="sb-dot" style="background:var(--amber)"></span>GitHub Setup
+  </a>
+  <a class="sb-item" onclick="nav('linkedin',this)">
+    <span class="sb-dot" style="background:var(--purple)"></span>LinkedIn Strategy
+  </a>
+
+  <div class="sb-footer">
+    <p>Built for Daraz &amp; remote USD roles<br>from Karachi 🇵🇰</p>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb">Masterplan <span>/ Overview</span></div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+      <span class="progress-label" id="prog-label">0 / 4 projects</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════ OVERVIEW ═══════════════ -->
+  <div class="page active" id="page-overview">
+    <div class="hero-panel">
+      <div class="hero-label">Master Roadmap</div>
+      <h1 class="hero-title">From zero SQL<br>to <em>hired analyst</em> in 24 weeks.</h1>
+      <p class="hero-desc">4 deep, multi-skill projects. Intense SQL at every layer. AI woven into each pipeline. Step-by-step from raw data to a published GitHub repo, a LinkedIn post, and a portfolio presentation deck — nothing left ambiguous.</p>
+      <div class="stat-row">
+        <div class="stat-box"><div class="n">24</div><div class="l">Weeks</div></div>
+        <div class="stat-box"><div class="n">4</div><div class="l">Projects</div></div>
+        <div class="stat-box"><div class="n">6+</div><div class="l">Skills / project</div></div>
+        <div class="stat-box"><div class="n">0→</div><div class="l">Hired</div></div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-eyebrow">4 phases</div>
+      <div class="sec-title">The roadmap at a glance</div>
+      <div class="sec-sub">Each phase ends with a published project. Click any phase card to jump to that project.</div>
+    </div>
+
+    <div class="phase-grid">
+      <div class="phase-card p1" onclick="nav('proj1',null)">
+        <div class="phase-num">PHASE 01 · WEEKS 1–6</div>
+        <div class="phase-title">E-Commerce Intelligence Platform</div>
+        <div class="phase-weeks">SQL heavy · Python · Power BI · LLM API</div>
+        <div class="phase-items">
+          <span class="chip chip-blue">SQL Advanced</span>
+          <span class="chip chip-blue">Python</span>
+          <span class="chip chip-blue">Power BI</span>
+          <span class="chip chip-blue">GPT-4 API</span>
+          <span class="chip chip-dim">K-Means</span>
+        </div>
+      </div>
+      <div class="phase-card p2" onclick="nav('proj2',null)">
+        <div class="phase-num">PHASE 02 · WEEKS 7–12</div>
+        <div class="phase-title">Churn Predictor + Sentiment Engine</div>
+        <div class="phase-weeks">SQL features · Python ML · NLP · Power BI</div>
+        <div class="phase-items">
+          <span class="chip chip-green">SQL Window Fns</span>
+          <span class="chip chip-green">NLP</span>
+          <span class="chip chip-green">Scikit-learn</span>
+          <span class="chip chip-dim">Power BI</span>
+        </div>
+      </div>
+      <div class="phase-card p3" onclick="nav('proj3',null)">
+        <div class="phase-num">PHASE 03 · WEEKS 13–18</div>
+        <div class="phase-title">FMCG Pricing Intelligence + A/B Testing</div>
+        <div class="phase-weeks">SQL analytics · Excel · Stats · Python viz</div>
+        <div class="phase-items">
+          <span class="chip chip-amber">SQL Analytics</span>
+          <span class="chip chip-amber">A/B Testing</span>
+          <span class="chip chip-amber">Excel</span>
+          <span class="chip chip-dim">Statistics</span>
+        </div>
+      </div>
+      <div class="phase-card p4" onclick="nav('proj4',null)">
+        <div class="phase-num">PHASE 04 · WEEKS 19–24</div>
+        <div class="phase-title">Automated BI Report Agent (Capstone)</div>
+        <div class="phase-weeks">BigQuery · Python agent · LLM · Full pipeline</div>
+        <div class="phase-items">
+          <span class="chip chip-purple">BigQuery SQL</span>
+          <span class="chip chip-purple">Python Agent</span>
+          <span class="chip chip-purple">LLM API</span>
+          <span class="chip chip-purple">Power BI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-eyebrow" style="margin-bottom:.75rem">Weekly rhythm</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1rem">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:.35rem;font-family:var(--mono)">MON–TUE</div>
+          <div style="font-size:12.5px;color:var(--t2);line-height:1.6">Maven course lesson + 20 practice SQL problems on DB Fiddle / LeetCode</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:.35rem;font-family:var(--mono)">WED–THU</div>
+          <div style="font-size:12.5px;color:var(--t2);line-height:1.6">Build the week's project step. Write code, push to GitHub daily with commit messages</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:.35rem;font-family:var(--mono)">FRIDAY</div>
+          <div style="font-size:12.5px;color:var(--t2);line-height:1.6">Write README updates. Draft findings in plain English. Review what broke</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:.35rem;font-family:var(--mono)">WEEKEND</div>
+          <div style="font-size:12.5px;color:var(--t2);line-height:1.6">Polish dashboard or slide deck. Post a LinkedIn update. 1 hr LeetCode SQL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SQL SKILL TREE ═══════════════ -->
+  <div class="page" id="page-sql">
+    <div class="hero-panel" style="margin-bottom:2rem">
+      <div class="hero-label">SQL Mastery Path</div>
+      <h1 class="hero-title">SQL from <em>zero to dangerous</em><br>in 6 weeks.</h1>
+      <p class="hero-desc">Every concept below maps directly to queries you'll write in your projects. Learn it in order. Use DB Fiddle for free practice — no install needed. Do every LeetCode SQL Easy before touching Medium.</p>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-eyebrow">3 tiers · 6 weeks</div>
+      <div class="sec-title">The SQL skill tree</div>
+    </div>
+
+    <div class="sql-tree">
+      <div class="sql-tier" style="border-color:var(--blue-b)">
+        <div class="sql-tier-head" style="background:var(--blue-d)">
+          <div class="tier-label" style="color:var(--blue)">Tier 1 · Weeks 1–2</div>
+          <div class="tier-title">Foundations</div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🔵</span>
+          <div><div class="name">SELECT, FROM, WHERE</div><div class="hint">Filter rows, pick columns. 50 problems minimum.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🔵</span>
+          <div><div class="name">GROUP BY + Aggregates</div><div class="hint">SUM, COUNT, AVG, MIN, MAX. Master HAVING.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🔵</span>
+          <div><div class="name">JOINs (all 4 types)</div><div class="hint">INNER, LEFT, RIGHT, FULL. Draw Venn diagrams until muscle memory.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🔵</span>
+          <div><div class="name">ORDER BY + LIMIT</div><div class="hint">Sorting, top-N queries, pagination patterns.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🔵</span>
+          <div><div class="name">String + Date functions</div><div class="hint">CONCAT, SUBSTR, DATEDIFF, DATE_FORMAT, YEAR(), MONTH().</div></div>
+        </div>
+      </div>
+
+      <div class="sql-tier" style="border-color:var(--green-b)">
+        <div class="sql-tier-head" style="background:var(--green-d)">
+          <div class="tier-label" style="color:var(--green)">Tier 2 · Weeks 3–4</div>
+          <div class="tier-title">Intermediate Power</div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟢</span>
+          <div><div class="name">Subqueries + CTEs</div><div class="hint">WITH clauses. Reusable query blocks. Clean, readable SQL.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟢</span>
+          <div><div class="name">Window Functions</div><div class="hint">ROW_NUMBER, RANK, DENSE_RANK, NTILE. The most important interview topic.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟢</span>
+          <div><div class="name">LAG / LEAD</div><div class="hint">Compare current row to previous/next. Used for churn, growth analysis.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟢</span>
+          <div><div class="name">Running totals + Moving avg</div><div class="hint">SUM() OVER (ORDER BY ...). Essential for finance and e-comm analytics.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟢</span>
+          <div><div class="name">CASE WHEN</div><div class="hint">Conditional logic. Pivot data, create segments, flag anomalies.</div></div>
+        </div>
+      </div>
+
+      <div class="sql-tier" style="border-color:var(--amber-b)">
+        <div class="sql-tier-head" style="background:var(--amber-d)">
+          <div class="tier-label" style="color:var(--amber)">Tier 3 · Weeks 5–6</div>
+          <div class="tier-title">Advanced Analytics</div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟡</span>
+          <div><div class="name">Cohort Analysis in SQL</div><div class="hint">Track users by first-purchase month. Retention tables from raw events.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟡</span>
+          <div><div class="name">RFM Segmentation</div><div class="hint">Recency, Frequency, Monetary scoring entirely in SQL. Used in every e-comm company.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟡</span>
+          <div><div class="name">Self JOINs</div><div class="hint">Compare rows within same table. Employee hierarchies, product bundles.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟡</span>
+          <div><div class="name">Anomaly Detection in SQL</div><div class="hint">Find outliers using Z-score logic, STDDEV, or percentile thresholds.</div></div>
+        </div>
+        <div class="sql-concept">
+          <span class="icon">🟡</span>
+          <div><div class="name">Query optimisation</div><div class="hint">EXPLAIN plans, indexing basics, avoid SELECT *, partition pruning.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-eyebrow" style="margin-bottom:.75rem">Daily SQL practice system</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:.5rem">Free resources (use all of them)</div>
+          <ul class="step-checklist">
+            <li>LeetCode SQL problems — free, 190+ problems. Do 2/day minimum</li>
+            <li>DB Fiddle (dbfiddle.uk) — run SQL in browser, zero setup</li>
+            <li>Mode Analytics SQL Tutorial — free, excellent for window functions</li>
+            <li>Kaggle datasets — download, load into MySQL, write real queries</li>
+            <li>Maven Analytics MySQL course — your structured foundation</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:.5rem">The practice loop (every day)</div>
+          <ul class="step-checklist">
+            <li>Attempt the problem without hints first — even if you fail</li>
+            <li>Look at the top-voted solution — understand every line</li>
+            <li>Rewrite it from scratch without looking</li>
+            <li>Apply the same pattern on your project dataset</li>
+            <li>Save your best queries in a /sql-snippets GitHub repo</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PROJECT 1 ═══════════════ -->
+  <div class="page" id="page-proj1">
+    <div class="proj-header-big p-accent-blue">
+      <div class="proj-meta">
+        <span class="proj-num-badge">PROJECT 01 · WEEKS 1–6</span>
+        <span class="ai-badge">AI-Augmented</span>
+        <span class="chip chip-blue">Capstone-level</span>
+      </div>
+      <h2 class="proj-title-big">AI-Powered E-Commerce Intelligence Platform</h2>
+      <p class="proj-desc-big">Simulate a Daraz-scale analytics system from scratch. You'll write advanced SQL to extract and transform 500K+ rows, use Python to cluster customers with K-Means, connect a GPT-4 API layer that auto-writes weekly insight narratives, and publish a Power BI dashboard. This project uses 6 skills and mimics real work at an e-commerce company.</p>
+      <div class="skill-tags">
+        <span class="chip chip-blue">SQL Advanced</span>
+        <span class="chip chip-blue">MySQL</span>
+        <span class="chip chip-blue">Python + Pandas</span>
+        <span class="chip chip-green">GPT-4 / Claude API</span>
+        <span class="chip chip-blue">Power BI + DAX</span>
+        <span class="chip chip-dim">K-Means Clustering</span>
+        <span class="chip chip-dim">GitHub</span>
+        <span class="chip chip-dim">Slides / PDF</span>
+      </div>
+    </div>
+
+    <div class="sec-head"><div class="sec-title">Step-by-step workflow</div><div class="sec-sub">Follow every step in order. Each step ends with something you can commit to GitHub.</div></div>
+
+    <div class="steps">
+      <!-- Step 1 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--blue-d);color:var(--blue);border:1px solid var(--blue-b)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Get the data <span class="chip chip-dim">30 min</span></div>
+          <div class="step-desc">Download the Olist Brazilian E-Commerce dataset from Kaggle (100K orders, 9 CSV files). It mirrors Daraz's structure — orders, sellers, products, reviews, geolocation. Create a free Kaggle account to download it.</div>
+          <div class="step-note">Search Kaggle for "Brazilian E-Commerce Public Dataset by Olist". It's free and the most realistic e-commerce dataset available publicly.</div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--blue-d);color:var(--blue);border:1px solid var(--blue-b)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Set up MySQL + load the data <span class="chip chip-dim">1 hr</span></div>
+          <div class="step-desc">Install MySQL Workbench (free). Create a database called <code style="font-family:var(--mono);font-size:12px;background:var(--s2);padding:2px 6px;border-radius:4px">olist_db</code>. Import each CSV as a table. This is real data engineering work.</div>
+          <div class="code-block">
+<span class="comment">-- Create tables and import CSVs</span>
+<span class="kw">CREATE DATABASE</span> olist_db;
+<span class="kw">USE</span> olist_db;
+
+<span class="comment">-- After importing CSVs, verify row counts</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> orders;         <span class="comment">-- expect ~100K</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> order_items;    <span class="comment">-- expect ~112K</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> customers;      <span class="comment">-- expect ~99K</span></div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--blue-d);color:var(--blue);border:1px solid var(--blue-b)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Write 15 advanced SQL analysis queries <span class="chip chip-blue">SQL Core</span></div>
+          <div class="step-desc">This is the SQL intensity part. Write each query below, understand what it does, and save every one in a file called <code style="font-family:var(--mono);font-size:12px;background:var(--s2);padding:2px 6px;border-radius:4px">analysis.sql</code>.</div>
+          <div class="code-block"><div class="code-block-label">SQL</div>
+<span class="comment">-- Q1: Monthly GMV trend with month-over-month growth</span>
+<span class="kw">WITH</span> monthly_revenue <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    <span class="fn">DATE_FORMAT</span>(o.order_purchase_timestamp, <span class="str">'%Y-%m'</span>) <span class="kw">AS</span> month,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(oi.price + oi.freight_value), <span class="op">2</span>) <span class="kw">AS</span> gmv
+  <span class="kw">FROM</span> orders o
+  <span class="kw">JOIN</span> order_items oi <span class="kw">ON</span> o.order_id = oi.order_id
+  <span class="kw">WHERE</span> o.order_status = <span class="str">'delivered'</span>
+  <span class="kw">GROUP BY</span> month
+)
+<span class="kw">SELECT</span>
+  month, gmv,
+  <span class="fn">LAG</span>(gmv) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> month) <span class="kw">AS</span> prev_month_gmv,
+  <span class="fn">ROUND</span>((gmv - <span class="fn">LAG</span>(gmv) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> month))
+    / <span class="fn">LAG</span>(gmv) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> month) * <span class="op">100</span>, <span class="op">1</span>) <span class="kw">AS</span> mom_growth_pct
+<span class="kw">FROM</span> monthly_revenue
+<span class="kw">ORDER BY</span> month;
+
+<span class="comment">-- Q2: RFM segmentation (Recency, Frequency, Monetary)</span>
+<span class="kw">WITH</span> rfm_base <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    c.customer_unique_id,
+    <span class="fn">DATEDIFF</span>(<span class="str">'2018-09-01'</span>, <span class="fn">MAX</span>(o.order_purchase_timestamp)) <span class="kw">AS</span> recency,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> o.order_id) <span class="kw">AS</span> frequency,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(oi.price), <span class="op">2</span>) <span class="kw">AS</span> monetary
+  <span class="kw">FROM</span> customers c
+  <span class="kw">JOIN</span> orders o <span class="kw">ON</span> c.customer_id = o.customer_id
+  <span class="kw">JOIN</span> order_items oi <span class="kw">ON</span> o.order_id = oi.order_id
+  <span class="kw">GROUP BY</span> c.customer_unique_id
+),
+rfm_scores <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> *,
+    <span class="fn">NTILE</span>(<span class="op">5</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> recency <span class="kw">DESC</span>) <span class="kw">AS</span> r_score,
+    <span class="fn">NTILE</span>(<span class="op">5</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> frequency) <span class="kw">AS</span> f_score,
+    <span class="fn">NTILE</span>(<span class="op">5</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> monetary) <span class="kw">AS</span> m_score
+  <span class="kw">FROM</span> rfm_base
+)
+<span class="kw">SELECT</span> *,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> r_score >= <span class="op">4</span> <span class="kw">AND</span> f_score >= <span class="op">4</span> <span class="kw">THEN</span> <span class="str">'Champions'</span>
+    <span class="kw">WHEN</span> r_score >= <span class="op">3</span> <span class="kw">AND</span> f_score >= <span class="op">3</span> <span class="kw">THEN</span> <span class="str">'Loyal Customers'</span>
+    <span class="kw">WHEN</span> r_score >= <span class="op">4</span> <span class="kw">AND</span> f_score <= <span class="op">2</span> <span class="kw">THEN</span> <span class="str">'New Customers'</span>
+    <span class="kw">WHEN</span> r_score <= <span class="op">2</span> <span class="kw">AND</span> f_score >= <span class="op">3</span> <span class="kw">THEN</span> <span class="str">'At Risk'</span>
+    <span class="kw">ELSE</span> <span class="str">'Hibernating'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> segment
+<span class="kw">FROM</span> rfm_scores;
+
+<span class="comment">-- Q3: Seller anomaly detection (fraud flag)</span>
+<span class="kw">WITH</span> seller_stats <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    oi.seller_id,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_orders,
+    <span class="fn">AVG</span>(oi.price) <span class="kw">AS</span> avg_price,
+    <span class="fn">STDDEV</span>(oi.price) <span class="kw">AS</span> price_stddev,
+    <span class="fn">AVG</span>(<span class="fn">DATEDIFF</span>(o.order_delivered_customer_date,
+        o.order_purchase_timestamp)) <span class="kw">AS</span> avg_delivery_days
+  <span class="kw">FROM</span> order_items oi
+  <span class="kw">JOIN</span> orders o <span class="kw">ON</span> oi.order_id = o.order_id
+  <span class="kw">GROUP BY</span> oi.seller_id
+)
+<span class="kw">SELECT</span> *,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> avg_delivery_days > <span class="op">30</span> <span class="kw">THEN</span> <span class="str">'SLOW_DELIVERY'</span>
+    <span class="kw">WHEN</span> price_stddev / avg_price > <span class="op">2</span> <span class="kw">THEN</span> <span class="str">'PRICE_ANOMALY'</span>
+    <span class="kw">ELSE</span> <span class="str">'NORMAL'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> risk_flag
+<span class="kw">FROM</span> seller_stats
+<span class="kw">WHERE</span> total_orders >= <span class="op">10</span>
+<span class="kw">ORDER BY</span> avg_delivery_days <span class="kw">DESC</span>;</div>
+          <div class="step-note">Write 12 more queries covering: category performance, cohort retention, top sellers by state, review score distribution by category, delivery time percentiles. Save all 15 in analysis.sql.</div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--green-d);color:var(--green);border:1px solid var(--green-b)">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Python: K-Means customer clustering <span class="chip chip-green">Python + AI</span></div>
+          <div class="step-desc">Export the RFM output from SQL as a CSV. Load into Python, normalise the features, run K-Means, and label each cluster with a business name. Use the free Kaggle notebooks environment — zero setup.</div>
+          <div class="code-block"><div class="code-block-label">Python</div>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.cluster <span class="kw">import</span> KMeans
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+
+df = pd.<span class="fn">read_csv</span>(<span class="str">'rfm_output.csv'</span>)
+features = df[[<span class="str">'recency'</span>, <span class="str">'frequency'</span>, <span class="str">'monetary'</span>]]
+
+scaler = <span class="fn">StandardScaler</span>()
+scaled = scaler.<span class="fn">fit_transform</span>(features)
+
+kmeans = <span class="fn">KMeans</span>(n_clusters=<span class="op">5</span>, random_state=<span class="op">42</span>)
+df[<span class="str">'cluster'</span>] = kmeans.<span class="fn">fit_predict</span>(scaled)
+
+<span class="comment"># Label clusters based on centroid analysis</span>
+cluster_names = {<span class="op">0</span>: <span class="str">'Champions'</span>, <span class="op">1</span>: <span class="str">'Loyal'</span>,
+                 <span class="op">2</span>: <span class="str">'At Risk'</span>, <span class="op">3</span>: <span class="str">'New'</span>, <span class="op">4</span>: <span class="str">'Lost'</span>}
+df[<span class="str">'segment'</span>] = df[<span class="str">'cluster'</span>].<span class="fn">map</span>(cluster_names)
+df.<span class="fn">to_csv</span>(<span class="str">'customers_segmented.csv'</span>, index=<span class="op">False</span>)</div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--green-d);color:var(--green);border:1px solid var(--green-b)">5</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Add the AI layer: auto-generate insight narratives <span class="chip chip-green">LLM API</span></div>
+          <div class="step-desc">Use the free tier of OpenAI API or Claude API. Feed your SQL query results as JSON to the model. It writes the business insight paragraph. This is what makes you stand out from every other analyst.</div>
+          <div class="code-block"><div class="code-block-label">Python</div>
+<span class="kw">import</span> openai, json
+
+<span class="comment"># Summarise your KPIs as a dict</span>
+metrics = {
+  <span class="str">"gmv_this_month"</span>: <span class="op">142500</span>,
+  <span class="str">"mom_growth"</span>: <span class="str">"8.3%"</span>,
+  <span class="str">"top_category"</span>: <span class="str">"Electronics"</span>,
+  <span class="str">"at_risk_customers"</span>: <span class="op">1823</span>,
+  <span class="str">"fraud_flagged_sellers"</span>: <span class="op">14</span>
+}
+
+prompt = <span class="str">f"""You are a senior data analyst at an e-commerce company.
+Write a 150-word executive insight summary for this week's metrics.
+Be specific, use the numbers, and end with one actionable recommendation.
+Metrics: {json.dumps(metrics)}"""</span>
+
+response = openai.chat.completions.<span class="fn">create</span>(
+  model=<span class="str">"gpt-4o-mini"</span>,
+  messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+)
+<span class="fn">print</span>(response.choices[<span class="op">0</span>].message.content)</div>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--blue-d);color:var(--blue);border:1px solid var(--blue-b)">6</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Build the Power BI dashboard <span class="chip chip-blue">Power BI + DAX</span></div>
+          <div class="step-desc">Connect Power BI Desktop to your MySQL database. Build a star schema. Create these 12 visuals: GMV trend line, MoM growth card, RFM segment donut, top 10 sellers table, delivery time histogram, category revenue bar, seller risk scatter, customer map, review score trend, cohort heatmap, churn risk gauge, AI insight text card.</div>
+          <div class="code-block"><div class="code-block-label">DAX</div>
+<span class="comment">-- Key DAX measures to write</span>
+GMV = <span class="fn">SUMX</span>(order_items, order_items[price] + order_items[freight_value])
+
+MoM Growth % =
+<span class="kw">VAR</span> current = [GMV]
+<span class="kw">VAR</span> previous = <span class="fn">CALCULATE</span>([GMV], <span class="fn">DATEADD</span>(dates[date], -<span class="op">1</span>, MONTH))
+<span class="kw">RETURN</span> <span class="fn">DIVIDE</span>(current - previous, previous)
+
+At Risk Customers =
+<span class="fn">CALCULATE</span>(<span class="fn">DISTINCTCOUNT</span>(customers[id]),
+  rfm[segment] = <span class="str">"At Risk"</span>)</div>
+          <div class="step-note">Export the dashboard as a PDF for GitHub. Also export a PNG of the full dashboard as your LinkedIn post image.</div>
+        </div>
+      </div>
+
+      <!-- Step 7 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">7</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Build the presentation deck <span class="chip chip-amber">Slides</span></div>
+          <div class="step-desc">Use Google Slides (free). 8 slides maximum. Paste your dashboard screenshots. Write one insight sentence per slide. Use your AI-generated narrative as the speaker notes. Export as PDF.</div>
+          <ul class="step-checklist">
+            <li>Slide 1: Title + your name + 1-line problem statement</li>
+            <li>Slide 2: Data source + methodology (SQL → Python → Power BI)</li>
+            <li>Slide 3: GMV trend — what happened and why it matters</li>
+            <li>Slide 4: Customer segmentation (RFM + K-Means clusters)</li>
+            <li>Slide 5: Seller risk analysis — fraud flags and anomalies</li>
+            <li>Slide 6: AI insight narrative (paste GPT output + cite it)</li>
+            <li>Slide 7: 3 recommendations in bullet form (MBA language)</li>
+            <li>Slide 8: Tech stack diagram + GitHub link</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 8 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">8</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Push to GitHub + write README <span class="chip chip-dim">Publish</span></div>
+          <div class="step-desc">Create a GitHub repo called <code style="font-family:var(--mono);font-size:12px;background:var(--s2);padding:2px 6px;border-radius:4px">ecommerce-intelligence-platform</code>. Push everything. Write a README that sells the project like a product.</div>
+          <ul class="step-checklist">
+            <li>README section: Problem statement (what business question you answered)</li>
+            <li>README section: Tech stack with badges (shields.io)</li>
+            <li>README section: Key findings — 3 bullets with actual numbers</li>
+            <li>README section: Dashboard screenshot (embed the PNG)</li>
+            <li>README section: How to run (step-by-step SQL setup instructions)</li>
+            <li>README section: Link to slides PDF and Power BI file</li>
+          </ul>
+          <div class="step-note">Pin this repo on your GitHub profile. It should be the first thing anyone sees when they click your name.</div>
+        </div>
+      </div>
+
+      <!-- Step 9 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num" style="background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)">9</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Post on LinkedIn <span class="chip chip-purple">LinkedIn</span></div>
+          <div class="step-desc">Write a post using this exact structure. Attach the dashboard screenshot as the image. Post on a Tuesday or Wednesday morning for max reach.</div>
+          <div class="template-box"><strong>Hook (line 1):</strong> "I built a full e-commerce analytics platform using SQL, Python, Power BI, and GPT-4."
+
+<strong>Story (3–4 lines):</strong>
+The challenge: 100K+ orders, 9 tables, no pre-built dashboards.
+My approach: Advanced SQL (RFM segmentation, window functions, anomaly detection) → Python K-Means clustering → Power BI dashboard → AI-generated insight summaries.
+
+<strong>Key finding:</strong> "14 sellers flagged as high-risk. 1,823 customers in the 'At Risk' segment — worth recovering before they churn."
+
+<strong>CTA:</strong> Full code + slides on GitHub → [link]
+
+<strong>Hashtags:</strong> #DataAnalytics #SQL #PowerBI #Python #DataScience #Daraz #ECommerce</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:1rem"><div class="sec-eyebrow">Deliverables</div><div class="sec-title">What you publish</div></div>
+    <div class="deliverable-grid">
+      <div class="deliverable"><div class="d-icon">🗄️</div><div class="d-title">analysis.sql</div><div class="d-desc">15 advanced SQL queries with comments. RFM, window functions, anomaly detection.</div></div>
+      <div class="deliverable"><div class="d-icon">📊</div><div class="d-title">Power BI Dashboard</div><div class="d-desc">.pbix file + exported PDF. 12 visuals, star schema, DAX measures documented.</div></div>
+      <div class="deliverable"><div class="d-icon">🤖</div><div class="d-title">Python Notebooks</div><div class="d-desc">clustering.ipynb + ai_insights.py. Kaggle notebook link in README.</div></div>
+      <div class="deliverable"><div class="d-icon">📑</div><div class="d-title">Slides (8 slides)</div><div class="d-desc">Google Slides PDF. Business-ready. Uses MBA framing throughout.</div></div>
+      <div class="deliverable"><div class="d-icon">📁</div><div class="d-title">GitHub Repo</div><div class="d-desc">Pinned. Full README with screenshots, findings, and how-to-run guide.</div></div>
+      <div class="deliverable"><div class="d-icon">💼</div><div class="d-title">LinkedIn Post</div><div class="d-desc">Image + story + CTA. Posted on Tuesday/Wednesday for max reach.</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PROJECT 2 ═══════════════ -->
+  <div class="page" id="page-proj2">
+    <div class="proj-header-big p-accent-green">
+      <div class="proj-meta">
+        <span class="proj-num-badge">PROJECT 02 · WEEKS 7–12</span>
+        <span class="ai-badge">AI-Augmented</span>
+      </div>
+      <h2 class="proj-title-big">Customer Churn Predictor + Sentiment Engine</h2>
+      <p class="proj-desc-big">Use SQL to engineer predictive features from raw event data. Train a logistic regression churn model. Add a HuggingFace NLP layer that reads support ticket text and flags at-risk customers 2 weeks before they cancel. Connect the output to Power BI.</p>
+      <div class="skill-tags">
+        <span class="chip chip-green">SQL Window Functions</span>
+        <span class="chip chip-green">Feature Engineering</span>
+        <span class="chip chip-green">Python Scikit-learn</span>
+        <span class="chip chip-green">NLP HuggingFace</span>
+        <span class="chip chip-blue">Power BI</span>
+        <span class="chip chip-dim">Excel (validation)</span>
+        <span class="chip chip-dim">GitHub</span>
+        <span class="chip chip-dim">Slides</span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--green-d);color:var(--green);border:1px solid var(--green-b)">1</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Get the dataset <span class="chip chip-dim">30 min</span></div>
+          <div class="step-desc">Download "Telco Customer Churn" from Kaggle (7K customers, 21 columns). Also download "Customer Support Ticket Dataset" — this is for the NLP part. Load both into MySQL.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--green-d);color:var(--green);border:1px solid var(--green-b)">2</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">SQL feature engineering — this is where you prove SQL depth <span class="chip chip-green">SQL Core</span></div>
+          <div class="step-desc">Write SQL that transforms raw subscription data into ML-ready features. This is real feature engineering — no Python needed yet.</div>
+          <div class="code-block"><div class="code-block-label">SQL</div>
+<span class="comment">-- Feature: rolling 30/60/90 day usage decay</span>
+<span class="kw">WITH</span> usage_trend <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    customer_id,
+    <span class="fn">AVG</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> days_ago <= <span class="op">30</span> <span class="kw">THEN</span> usage_minutes <span class="kw">END</span>) <span class="kw">AS</span> avg_30d,
+    <span class="fn">AVG</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> days_ago <= <span class="op">60</span> <span class="kw">THEN</span> usage_minutes <span class="kw">END</span>) <span class="kw">AS</span> avg_60d,
+    <span class="fn">AVG</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> days_ago <= <span class="op">90</span> <span class="kw">THEN</span> usage_minutes <span class="kw">END</span>) <span class="kw">AS</span> avg_90d
+  <span class="kw">FROM</span> usage_events
+  <span class="kw">GROUP BY</span> customer_id
+)
+<span class="kw">SELECT</span> *,
+  <span class="comment">-- Decay ratio: if recent usage << older usage → churn risk</span>
+  <span class="fn">ROUND</span>(avg_30d / <span class="fn">NULLIF</span>(avg_90d, <span class="op">0</span>), <span class="op">3</span>) <span class="kw">AS</span> usage_decay_ratio,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> avg_30d / <span class="fn">NULLIF</span>(avg_90d, <span class="op">0</span>) < <span class="op">0.5</span> <span class="kw">THEN</span> <span class="str">'HIGH_RISK'</span>
+    <span class="kw">WHEN</span> avg_30d / <span class="fn">NULLIF</span>(avg_90d, <span class="op">0</span>) < <span class="op">0.8</span> <span class="kw">THEN</span> <span class="str">'MEDIUM_RISK'</span>
+    <span class="kw">ELSE</span> <span class="str">'LOW_RISK'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> churn_risk_flag
+<span class="kw">FROM</span> usage_trend;</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--green-d);color:var(--green);border:1px solid var(--green-b)">3</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Train churn prediction model in Python <span class="chip chip-green">ML</span></div>
+          <div class="step-desc">Export SQL features as CSV. Use scikit-learn logistic regression. Evaluate with confusion matrix and ROC-AUC. Target: 75%+ accuracy.</div>
+          <div class="code-block"><div class="code-block-label">Python</div>
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LogisticRegression
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> classification_report, roc_auc_score
+
+X = df.drop(<span class="str">'churn'</span>, axis=<span class="op">1</span>)
+y = df[<span class="str">'churn'</span>]
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(X, y, test_size=<span class="op">.2</span>)
+
+model = <span class="fn">LogisticRegression</span>(max_iter=<span class="op">500</span>)
+model.<span class="fn">fit</span>(X_train, y_train)
+<span class="fn">print</span>(<span class="fn">classification_report</span>(y_test, model.<span class="fn">predict</span>(X_test)))
+<span class="fn">print</span>(<span class="str">"ROC-AUC:"</span>, <span class="fn">roc_auc_score</span>(y_test, model.<span class="fn">predict_proba</span>(X_test)[:,<span class="op">1</span>]))</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--green-d);color:var(--green);border:1px solid var(--green-b)">4</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">NLP sentiment layer on support tickets <span class="chip chip-green">AI</span></div>
+          <div class="step-desc">Use HuggingFace's free zero-shot classifier. Classify each support ticket as "frustrated", "neutral", or "satisfied". Merge sentiment scores back to the churn prediction dataset.</div>
+          <div class="code-block"><div class="code-block-label">Python</div>
+<span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+
+classifier = <span class="fn">pipeline</span>(<span class="str">"zero-shot-classification"</span>)
+labels = [<span class="str">"frustrated"</span>, <span class="str">"neutral"</span>, <span class="str">"satisfied"</span>]
+
+tickets[<span class="str">'sentiment'</span>] = tickets[<span class="str">'ticket_text'</span>].<span class="fn">apply</span>(
+  <span class="kw">lambda</span> t: classifier(t, labels)[<span class="str">'labels'</span>][<span class="op">0</span>]
+)
+<span class="comment"># Customers: frustrated tickets + HIGH_RISK SQL flag = immediate action</span>
+at_risk = tickets[
+  (tickets[<span class="str">'sentiment'</span>] == <span class="str">'frustrated'</span>) &
+  (tickets[<span class="str">'churn_risk_flag'</span>] == <span class="str">'HIGH_RISK'</span>)
+]</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">5</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Power BI dashboard + publish + LinkedIn <span class="chip chip-blue">Publish</span></div>
+          <div class="step-desc">Connect Power BI to your final CSV outputs. Build: churn probability distribution chart, at-risk customer table with sentiment column, predicted churn by segment. Export PDF. Write LinkedIn post with your ROC-AUC score and the number of at-risk customers identified. Follow same 8-slide deck structure as Project 1.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PROJECT 3 ═══════════════ -->
+  <div class="page" id="page-proj3">
+    <div class="proj-header-big p-accent-amber">
+      <div class="proj-meta">
+        <span class="proj-num-badge">PROJECT 03 · WEEKS 13–18</span>
+        <span class="chip chip-amber">Stats-Heavy</span>
+      </div>
+      <h2 class="proj-title-big">Pakistan FMCG Pricing Intelligence + A/B Test Analysis</h2>
+      <p class="proj-desc-big">Build a rigorous pricing analytics pipeline for the Pakistani FMCG market. SQL for data extraction and elasticity modelling, Excel for cohort analysis and the A/B test report, Python for visualisation, and a 4-page MBA-style strategy document as the final deliverable.</p>
+      <div class="skill-tags">
+        <span class="chip chip-amber">SQL Analytics</span>
+        <span class="chip chip-amber">Price Elasticity</span>
+        <span class="chip chip-amber">A/B Testing</span>
+        <span class="chip chip-amber">Excel + Power Query</span>
+        <span class="chip chip-dim">Python Matplotlib</span>
+        <span class="chip chip-dim">Statistics</span>
+        <span class="chip chip-dim">Written Report</span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">1</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Get FMCG data <span class="chip chip-dim">1 hr</span></div>
+          <div class="step-desc">Download "Retail Transaction Dataset" from Kaggle (or the Dunnhumby "The Complete Journey" dataset — free). Load into MySQL. This contains transaction history, product prices, promotions, and customer IDs.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">2</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">SQL: price elasticity and promotion impact <span class="chip chip-amber">SQL Core</span></div>
+          <div class="code-block"><div class="code-block-label">SQL</div>
+<span class="comment">-- Price elasticity: % change in quantity / % change in price</span>
+<span class="kw">WITH</span> weekly <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    product_id,
+    <span class="fn">YEARWEEK</span>(transaction_date) <span class="kw">AS</span> week,
+    <span class="fn">AVG</span>(unit_price) <span class="kw">AS</span> avg_price,
+    <span class="fn">SUM</span>(quantity) <span class="kw">AS</span> total_qty
+  <span class="kw">FROM</span> transactions
+  <span class="kw">GROUP BY</span> product_id, week
+),
+with_lag <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> *,
+    <span class="fn">LAG</span>(avg_price) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> product_id <span class="kw">ORDER BY</span> week) <span class="kw">AS</span> prev_price,
+    <span class="fn">LAG</span>(total_qty) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> product_id <span class="kw">ORDER BY</span> week) <span class="kw">AS</span> prev_qty
+  <span class="kw">FROM</span> weekly
+)
+<span class="kw">SELECT</span> product_id, week,
+  <span class="fn">ROUND</span>(
+    ((total_qty - prev_qty) / <span class="fn">NULLIF</span>(prev_qty, <span class="op">0</span>)) /
+    ((avg_price - prev_price) / <span class="fn">NULLIF</span>(prev_price, <span class="op">0</span>))
+  , <span class="op">3</span>) <span class="kw">AS</span> price_elasticity
+<span class="kw">FROM</span> with_lag
+<span class="kw">WHERE</span> prev_price <span class="kw">IS NOT NULL</span>;</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">3</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Excel: A/B test report with statistical significance <span class="chip chip-amber">Excel + Stats</span></div>
+          <div class="step-desc">Import SQL output into Excel. Build a proper A/B test analysis: control vs treatment group sales, t-test using Excel's T.TEST function, confidence intervals, and a recommendation table.</div>
+          <ul class="step-checklist">
+            <li>Control group: normal pricing. Treatment: 15% discount applied.</li>
+            <li>Use Excel T.TEST(array1, array2, 2, 2) for two-tailed independent t-test</li>
+            <li>If p-value > 0.05: discount has no statistically significant effect — write this finding clearly</li>
+            <li>Build a Power Query pipeline that auto-refreshes from a weekly CSV drop</li>
+            <li>Add conditional formatting to flag categories where discount DID work</li>
+          </ul>
+          <div class="step-warn">The most impressive finding here is often a null result — showing that a 15% discount didn't significantly move volume is a strong, honest business insight. Don't hide it.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">4</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Write the 4-page MBA-style report <span class="chip chip-amber">Written Report</span></div>
+          <div class="step-desc">This is your biggest MBA differentiator. Use Google Docs. Structure: Executive Summary (½ page), Methodology, Findings with charts embedded, Recommendations. Export as PDF. This goes in GitHub and is the centrepiece of your LinkedIn post.</div>
+          <ul class="step-checklist">
+            <li>Executive summary: 3 sentences — what you did, what you found, what to do about it</li>
+            <li>Embed your elasticity chart and A/B test table directly in the doc</li>
+            <li>Use MBA language: "margin pressure", "price-volume trade-off", "cannibalization risk"</li>
+            <li>End with a numbered recommendation list — easy for an executive to act on</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">5</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Publish: GitHub + LinkedIn <span class="chip chip-dim">Publish</span></div>
+          <div class="step-desc">Repo name: <code style="font-family:var(--mono);font-size:12px;background:var(--s2);padding:2px 6px;border-radius:4px">fmcg-pricing-ab-analysis</code>. LinkedIn post angle: "I ran an A/B test on promotional pricing across 8 FMCG categories. The result surprised me." — teaser hooks get clicks. Reveal the finding in the post body.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PROJECT 4 ═══════════════ -->
+  <div class="page" id="page-proj4">
+    <div class="proj-header-big p-accent-purple">
+      <div class="proj-meta">
+        <span class="proj-num-badge">PROJECT 04 · WEEKS 19–24 · CAPSTONE</span>
+        <span class="ai-badge">Full AI Agent</span>
+      </div>
+      <h2 class="proj-title-big">Automated Weekly BI Report Agent</h2>
+      <p class="proj-desc-big">Build a fully automated analytics pipeline: BigQuery SQL runs on a schedule, Python computes variance vs prior week, a Claude/OpenAI LLM writes the insight narrative, and a PDF report is emailed to stakeholders every Monday — zero manual work. This is your most impressive technical project.</p>
+      <div class="skill-tags">
+        <span class="chip chip-purple">BigQuery SQL</span>
+        <span class="chip chip-purple">Python Automation</span>
+        <span class="chip chip-purple">LLM Prompt Engineering</span>
+        <span class="chip chip-purple">PDF Generation</span>
+        <span class="chip chip-purple">SMTP Email</span>
+        <span class="chip chip-blue">Power BI</span>
+        <span class="chip chip-dim">Cron / Scheduling</span>
+        <span class="chip chip-dim">GitHub Actions</span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)">1</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Set up Google BigQuery free tier <span class="chip chip-dim">1 hr</span></div>
+          <div class="step-desc">Create a free Google Cloud account. BigQuery gives 1TB of free queries/month. Load the Olist dataset from Project 1 (or a new dataset) into BigQuery tables. This step mirrors what real companies use.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)">2</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Write the BigQuery weekly metrics SQL <span class="chip chip-purple">SQL Core</span></div>
+          <div class="code-block"><div class="code-block-label">BigQuery SQL</div>
+<span class="comment">-- Parameterised weekly KPI query</span>
+<span class="kw">DECLARE</span> report_week <span class="kw">DATE DEFAULT</span> <span class="fn">DATE_TRUNC</span>(<span class="fn">CURRENT_DATE</span>(), WEEK);
+
+<span class="kw">WITH</span> this_week <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> order_id) <span class="kw">AS</span> orders,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(price + freight_value), <span class="op">2</span>) <span class="kw">AS</span> gmv,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(review_score), <span class="op">2</span>) <span class="kw">AS</span> avg_review,
+    <span class="fn">COUNTIF</span>(order_status = <span class="str">'canceled'</span>) <span class="kw">AS</span> cancellations
+  <span class="kw">FROM</span> `project.dataset.orders`
+  <span class="kw">WHERE</span> <span class="fn">DATE</span>(order_purchase_timestamp)
+    <span class="kw">BETWEEN</span> report_week <span class="kw">AND</span> <span class="fn">DATE_ADD</span>(report_week, <span class="kw">INTERVAL</span> <span class="op">6</span> DAY)
+),
+last_week <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> order_id) <span class="kw">AS</span> orders,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(price + freight_value), <span class="op">2</span>) <span class="kw">AS</span> gmv
+  <span class="kw">FROM</span> `project.dataset.orders`
+  <span class="kw">WHERE</span> <span class="fn">DATE</span>(order_purchase_timestamp)
+    <span class="kw">BETWEEN</span> <span class="fn">DATE_SUB</span>(report_week, <span class="kw">INTERVAL</span> <span class="op">7</span> DAY)
+    <span class="kw">AND</span> <span class="fn">DATE_SUB</span>(report_week, <span class="kw">INTERVAL</span> <span class="op">1</span> DAY)
+)
+<span class="kw">SELECT</span>
+  t.*,
+  <span class="fn">ROUND</span>((t.gmv - l.gmv) / l.gmv * <span class="op">100</span>, <span class="op">1</span>) <span class="kw">AS</span> wow_gmv_pct,
+  <span class="fn">ROUND</span>((t.orders - l.orders) / l.orders * <span class="op">100</span>, <span class="op">1</span>) <span class="kw">AS</span> wow_orders_pct
+<span class="kw">FROM</span> this_week t, last_week l;</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)">3</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Python agent: query → LLM narrative → PDF <span class="chip chip-purple">Full Pipeline</span></div>
+          <div class="code-block"><div class="code-block-label">Python</div>
+<span class="kw">from</span> google.cloud <span class="kw">import</span> bigquery
+<span class="kw">import</span> anthropic, json
+<span class="kw">from</span> reportlab.pdfgen <span class="kw">import</span> canvas
+<span class="kw">import</span> smtplib
+<span class="kw">from</span> email.mime.multipart <span class="kw">import</span> MIMEMultipart
+
+<span class="comment"># 1. Query BigQuery</span>
+client = bigquery.<span class="fn">Client</span>()
+results = client.<span class="fn">query</span>(open(<span class="str">"weekly_kpis.sql"</span>).<span class="fn">read</span>())
+metrics = [<span class="fn">dict</span>(row) <span class="kw">for</span> row <span class="kw">in</span> results][<span class="op">0</span>]
+
+<span class="comment"># 2. Generate narrative with Claude API</span>
+ai = anthropic.<span class="fn">Anthropic</span>()
+message = ai.messages.<span class="fn">create</span>(
+  model=<span class="str">"claude-sonnet-4-20250514"</span>,
+  max_tokens=<span class="op">500</span>,
+  messages=[{
+    <span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: <span class="str">f"""You are a senior analyst. Write a 200-word business insight
+    summary for this week's e-commerce metrics. Be specific with numbers.
+    Highlight the biggest change vs last week. End with one recommendation.
+    Metrics: {json.dumps(metrics)}"""</span>
+  }]
+)
+narrative = message.content[<span class="op">0</span>].text
+
+<span class="comment"># 3. Generate PDF with reportlab</span>
+c = canvas.<span class="fn">Canvas</span>(<span class="str">"weekly_report.pdf"</span>)
+c.<span class="fn">drawString</span>(<span class="op">72</span>, <span class="op">750</span>, <span class="str">f"Weekly BI Report — {metrics['week']}"</span>)
+c.<span class="fn">drawString</span>(<span class="op">72</span>, <span class="op">720</span>, <span class="str">f"GMV: ${metrics['gmv']:,.0f}  WoW: {metrics['wow_gmv_pct']}%"</span>)
+<span class="comment"># ... add more metrics and the narrative text</span>
+c.<span class="fn">save</span>()
+
+<span class="comment"># 4. Email via SMTP (use Gmail + app password)</span>
+<span class="comment"># smtplib code here — full example in GitHub repo README</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)">4</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Schedule with GitHub Actions (free cron) <span class="chip chip-dim">Automation</span></div>
+          <div class="step-desc">Add a <code style="font-family:var(--mono);font-size:12px;background:var(--s2);padding:2px 6px;border-radius:4px">.github/workflows/weekly-report.yml</code> file. GitHub Actions runs your Python script every Monday at 8am for free. This is proof of production-level thinking.</div>
+          <div class="code-block"><div class="code-block-label">YAML</div>
+name: Weekly BI Report
+on:
+  schedule:
+    - cron: <span class="str">'0 8 * * 1'</span>  <span class="comment"># Every Monday 8am UTC</span>
+  workflow_dispatch:  <span class="comment"># Also allow manual trigger</span>
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with: {python-version: <span class="str">'3.11'</span>}
+      - run: pip install -r requirements.txt
+      - run: python generate_report.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}</div>
+          <div class="step-note">Store your API keys as GitHub repo secrets — never commit them to code. This demonstrates professional security practice.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--purple-d);color:var(--purple);border:1px solid var(--purple-b)">5</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Connect Power BI to BigQuery + final dashboard <span class="chip chip-blue">Power BI</span></div>
+          <div class="step-desc">Connect Power BI Desktop directly to BigQuery (native connector — no extra setup). Build a dashboard showing current week vs prior week for all KPIs. Add the AI-generated narrative text as a Text Box visual. This is your most impressive Power BI piece — a live connected dashboard.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left"><div class="step-num" style="background:var(--amber-d);color:var(--amber);border:1px solid var(--amber-b)">6</div><div class="step-line"></div></div>
+        <div class="step-body">
+          <div class="step-title">Publish: GitHub + LinkedIn capstone post <span class="chip chip-dim">Publish</span></div>
+          <div class="step-desc">This is your big announcement post. "I built an analytics agent that runs every Monday, writes its own insights, and emails a report — without me touching it." Attach a screen recording of the PDF output. Link to GitHub. Tag relevant people at Daraz / data community in Pakistan.</div>
+          <ul class="step-checklist">
+            <li>Record a short Loom video (2 min) walking through the GitHub repo and showing the PDF output — embed it in the LinkedIn post</li>
+            <li>Show the GitHub Actions "runs" tab — proof it actually runs automatically</li>
+            <li>Pin this repo on GitHub alongside Project 1 as your top two</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ GITHUB ═══════════════ -->
+  <div class="page" id="page-github">
+    <div class="hero-panel">
+      <div class="hero-label">GitHub Setup</div>
+      <h1 class="hero-title">Your GitHub is your<br><em>live résumé.</em></h1>
+      <p class="hero-desc">Every repo you push, every commit message, every README — a hiring manager will read it. Make every piece deliberate.</p>
+    </div>
+
+    <div class="sec-head"><div class="sec-title">Repo structure</div></div>
+    <div class="file-tree">
+<span class="dir">📁 yourusername/</span>
+├── <span class="dir">README.md</span>             <span class="comment">← profile README — your analyst story</span>
+│
+├── <span class="dir">ecommerce-intelligence/</span>  <span class="comment">← Project 1 (PINNED)</span>
+│   ├── <span class="file">analysis.sql</span>          <span class="comment">← all 15 SQL queries with comments</span>
+│   ├── <span class="file">clustering.ipynb</span>      <span class="comment">← K-Means notebook</span>
+│   ├── <span class="file">ai_insights.py</span>        <span class="comment">← LLM API script</span>
+│   ├── <span class="file">dashboard.pbix</span>        <span class="comment">← Power BI file</span>
+│   ├── <span class="file">dashboard-preview.png</span> <span class="comment">← embedded in README</span>
+│   ├── <span class="file">slides.pdf</span>
+│   └── <span class="file">README.md</span>
+│
+├── <span class="dir">churn-predictor/</span>         <span class="comment">← Project 2 (PINNED)</span>
+├── <span class="dir">fmcg-pricing-ab/</span>         <span class="comment">← Project 3</span>
+├── <span class="dir">bi-report-agent/</span>         <span class="comment">← Project 4 (PINNED)</span>
+│   └── <span class="dir">.github/workflows/</span>
+│       └── <span class="file">weekly-report.yml</span>
+│
+└── <span class="dir">sql-snippets/</span>            <span class="comment">← bonus: your best SQL patterns</span>
+    ├── <span class="file">window_functions.sql</span>
+    ├── <span class="file">rfm_template.sql</span>
+    └── <span class="file">cohort_analysis.sql</span></div>
+
+    <div class="guide-grid">
+      <div class="guide-card">
+        <div class="guide-icon">📄</div>
+        <div class="guide-title">Profile README formula</div>
+        <ul class="guide-list">
+          <li><span class="bullet">→</span>Line 1: "Data Analyst | SQL · Power BI · Python · AI | MBA | Karachi"</li>
+          <li><span class="bullet">→</span>3–4 sentence bio — who you are, what you build, what you're looking for</li>
+          <li><span class="bullet">→</span>Tech stack section with shields.io badges (free, copy-paste)</li>
+          <li><span class="bullet">→</span>3 pinned repos with screenshot previews embedded</li>
+          <li><span class="bullet">→</span>GitHub stats card (github-readme-stats — free, one line of markdown)</li>
+          <li><span class="bullet">→</span>LinkedIn link + portfolio site link</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <div class="guide-icon">📁</div>
+        <div class="guide-title">Every project README must have</div>
+        <ul class="guide-list">
+          <li><span class="bullet">→</span><strong style="color:var(--t1)">Problem statement:</strong> what business question you answered</li>
+          <li><span class="bullet">→</span><strong style="color:var(--t1)">Tech stack:</strong> every tool used with version numbers</li>
+          <li><span class="bullet">→</span><strong style="color:var(--t1)">Data source:</strong> where you got it, how many rows</li>
+          <li><span class="bullet">→</span><strong style="color:var(--t1)">Key findings:</strong> 3–5 bullets with actual numbers</li>
+          <li><span class="bullet">→</span><strong style="color:var(--t1)">Dashboard screenshot:</strong> embedded PNG, first thing you see</li>
+          <li><span class="bullet">→</span><strong style="color:var(--t1)">How to run:</strong> step-by-step from git clone to output</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-head"><div class="sec-title">Commit hygiene rules</div></div>
+    <div class="card">
+      <ul class="guide-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <li><span class="bullet">→</span>Commit every day you work — even one line. Activity graph matters.</li>
+        <li><span class="bullet">→</span>Write descriptive messages: "Add RFM segmentation query with NTILE scoring" not "update sql"</li>
+        <li><span class="bullet">→</span>Never commit API keys. Use .env files + add .env to .gitignore</li>
+        <li><span class="bullet">→</span>Add a .gitignore that excludes .pbix files if large, CSVs over 100MB</li>
+        <li><span class="bullet">→</span>Tag your releases: v1.0 when you first publish, v1.1 for improvements</li>
+        <li><span class="bullet">→</span>Add a LICENSE file (MIT is standard for portfolio projects)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════ LINKEDIN ═══════════════ -->
+  <div class="page" id="page-linkedin">
+    <div class="hero-panel">
+      <div class="hero-label">LinkedIn Strategy</div>
+      <h1 class="hero-title">LinkedIn is your<br><em>inbound engine.</em></h1>
+      <p class="hero-desc">Post 2x per week. Every project gets a post. Connections compound over 24 weeks into job offers and DMs from recruiters — but only if you're consistent and specific.</p>
+    </div>
+
+    <div class="sec-head"><div class="sec-title">Profile setup first</div></div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:.75rem">Headline formula</div>
+          <div class="template-box" style="font-size:13px">Data Analyst | SQL · Power BI · Python · AI | MBA | Open to Daraz / Remote USD roles</div>
+          <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:.75rem;margin-top:1.25rem">About section structure</div>
+          <div class="template-box" style="font-size:12.5px"><strong>Hook:</strong> "I turn raw data into decisions that move business metrics."
+
+<strong>Background (2 lines):</strong> MBA + building expertise in SQL, Power BI, Python, and AI-powered analytics pipelines.
+
+<strong>What I build:</strong> E-commerce dashboards, churn prediction models, automated BI agents.
+
+<strong>Looking for:</strong> Data Analyst roles — Daraz, Pakistani tech firms, or remote USD contracts.
+
+<strong>CTA:</strong> Portfolio → github.com/yourusername</div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:.75rem">Skills to list (exact order)</div>
+          <ul class="guide-list">
+            <li><span class="bullet">1</span>SQL</li>
+            <li><span class="bullet">2</span>Power BI</li>
+            <li><span class="bullet">3</span>DAX</li>
+            <li><span class="bullet">4</span>Data Analysis</li>
+            <li><span class="bullet">5</span>Python (Pandas)</li>
+            <li><span class="bullet">6</span>Excel</li>
+            <li><span class="bullet">7</span>Power Query</li>
+            <li><span class="bullet">8</span>Business Intelligence</li>
+            <li><span class="bullet">9</span>A/B Testing</li>
+            <li><span class="bullet">10</span>Data Storytelling</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:2rem"><div class="sec-title">24-week content calendar</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="card-sm">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:.1em;margin-bottom:.6rem">WEEKS 1–6 · Project 1</div>
+        <ul class="guide-list">
+          <li><span class="bullet">Wk2</span>"I started learning SQL. Here are 3 things that confused me at first."</li>
+          <li><span class="bullet">Wk4</span>"Window functions explained with a real e-commerce example." + code screenshot</li>
+          <li><span class="bullet">Wk6</span>PROJECT POST: full dashboard screenshot + findings + GitHub link</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:.1em;margin-bottom:.6rem">WEEKS 7–12 · Project 2</div>
+        <ul class="guide-list">
+          <li><span class="bullet">Wk8</span>"How I use SQL to engineer ML features — no Python needed."</li>
+          <li><span class="bullet">Wk10</span>"I added an NLP layer to a churn model. Here's what I found."</li>
+          <li><span class="bullet">Wk12</span>PROJECT POST: ROC-AUC score + sentiment examples + GitHub</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:.1em;margin-bottom:.6rem">WEEKS 13–18 · Project 3</div>
+        <ul class="guide-list">
+          <li><span class="bullet">Wk14</span>"Price elasticity: what it is and how to calculate it in SQL."</li>
+          <li><span class="bullet">Wk16</span>"I ran an A/B test on pricing. The discount didn't work. Here's why."</li>
+          <li><span class="bullet">Wk18</span>PROJECT POST: A/B test result + PDF report preview + GitHub</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--purple);letter-spacing:.1em;margin-bottom:.6rem">WEEKS 19–24 · Project 4 + Job Hunt</div>
+        <ul class="guide-list">
+          <li><span class="bullet">Wk20</span>"I automated my entire analytics reporting pipeline. Here's how."</li>
+          <li><span class="bullet">Wk22</span>CAPSTONE POST: Loom video walkthrough + GitHub Actions proof</li>
+          <li><span class="bullet">Wk24</span>"6 months of learning. 4 projects. Here's what I built." — full recap post</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:2rem"><div class="sec-title">Targeting Daraz specifically</div></div>
+    <div class="card">
+      <ul class="guide-list">
+        <li><span class="bullet">→</span>Search "Daraz" on LinkedIn. Filter by People. Connect with everyone in Analytics, Product, Category Management, and Data Science teams — send a short note: "I'm a data analyst building e-commerce analytics projects. Would love to connect."</li>
+        <li><span class="bullet">→</span>When you post Project 1 (the Daraz-style dashboard), tag 2–3 Daraz people you've connected with. Ask for feedback — most won't reply, but some will, and that's how you get a referral.</li>
+        <li><span class="bullet">→</span>Follow Daraz's LinkedIn company page. Comment on their posts with relevant data insights — this gets your name in front of their team.</li>
+        <li><span class="bullet">→</span>Apply on LinkedIn the day a role is posted — not a week later. Set up job alerts for "Data Analyst Karachi" and "Data Analyst Lahore".</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- end main -->
+</div><!-- end app -->
+
+<script>
+let completedProjects = new Set();
+
+function nav(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.sb-item, .sb-sub').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const breadcrumbs = {
+    overview: 'Overview / Master Roadmap',
+    sql: 'SQL / Skill Tree',
+    proj1: 'Projects / E-Commerce Intelligence',
+    proj2: 'Projects / Churn Predictor',
+    proj3: 'Projects / FMCG Pricing + A/B',
+    proj4: 'Projects / BI Report Agent',
+    github: 'Publish / GitHub Setup',
+    linkedin: 'Publish / LinkedIn Strategy'
+  };
+  const bc = document.querySelector('.topbar-breadcrumb');
+  const parts = (breadcrumbs[id] || '').split(' / ');
+  bc.innerHTML = parts[0] + (parts[1] ? ' <span>' + parts[1] + '</span>' : '');
+  window.scrollTo(0, 0);
+}
+
+function togglePhase(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// Mark project complete
+document.querySelectorAll('.phase-card').forEach((card, i) => {
+  card.addEventListener('dblclick', () => {
+    const projs = ['proj1','proj2','proj3','proj4'];
+    if (completedProjects.has(projs[i])) {
+      completedProjects.delete(projs[i]);
+      card.style.outline = 'none';
+    } else {
+      completedProjects.add(projs[i]);
+      card.style.outline = '2px solid var(--green)';
+    }
+    const pct = Math.round(completedProjects.size / 4 * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = completedProjects.size + ' / 4 projects';
+  });
+});
+</script>
+</body>
+</html>
